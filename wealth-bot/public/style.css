@@ -1,0 +1,45 @@
+:root{--ink:#142b25;--muted:#50645e;--bg:#eef3f1;--card:#fff;--line:#c4d1cc;--green:#114b3c;--gold:#ffc857;--error:#a32920;color-scheme:light}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:1rem/1.55 "Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif}
+header{background:var(--green);color:#fff;padding:.75rem max(1rem,calc((100% - 46rem)/2));display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;align-items:center;justify-content:space-between}
+.brand{font-weight:700;font-size:1.15rem;margin:0}
+nav{display:flex;gap:.25rem}
+nav button{background:none;color:#fff;padding:.6rem .75rem}
+nav button[aria-current]{background:var(--gold);color:var(--ink)}
+main{flex:1;width:100%;max-width:48rem;margin:0 auto;padding:1.5rem 1rem}
+h1{font-size:clamp(1.6rem,6vw,2.4rem);line-height:1.15;text-wrap:balance;margin:.5rem 0}
+h2{font-size:1.1rem;margin:0 0 .5rem}
+button{font:inherit;font-weight:600;border:0;border-radius:.6rem;padding:.7rem 1rem;min-height:2.75rem;cursor:pointer;background:var(--green);color:#fff}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid #d08700;outline-offset:2px}
+.starters{display:grid;gap:.5rem;margin:1.25rem 0;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr))}
+.starters button{background:var(--card);color:var(--ink);border:1px solid var(--line);text-align:left;font-weight:500}
+.msg{overflow-wrap:anywhere;margin:0 0 1.25rem}
+.msg p,.msg ul{margin:0 0 .7rem}
+.user{background:var(--green);color:#fff;border-radius:.9rem;padding:.7rem 1rem;margin-left:auto;width:fit-content;max-width:85%;white-space:pre-wrap}
+.bot{background:var(--card);border-radius:.9rem;padding:1rem}
+.sources{border-top:1px solid var(--line);padding-top:.7rem;font-size:.92rem}
+.sources ol{margin:.25rem 0 0;padding-left:1.3rem}
+a{color:#0b5d49}
+.error{color:var(--error)}
+.notice,.under,#status,footer{color:var(--muted);font-size:.9rem}
+#status{min-height:1.4em;margin:.25rem 0}
+#ask{position:sticky;bottom:0;background:var(--bg);padding:.5rem 0}
+#ask label{font-weight:600}
+.row{display:flex;gap:.5rem;align-items:flex-end;margin-top:.25rem}
+textarea,input{font:inherit;width:100%;border:1px solid #7b8f88;border-radius:.6rem;padding:.65rem;background:#fff;color:inherit}
+textarea{resize:vertical;max-height:12rem}
+.under{display:flex;justify-content:space-between;align-items:center;gap:1rem}
+.under p{margin:.4rem 0}
+#reset{background:none;color:var(--green);padding:.4rem;text-decoration:underline}
+#calc form{background:var(--card);border-radius:.9rem;padding:1.1rem;margin:1rem 0;display:grid;gap:.8rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));align-items:end}
+#calc form h2,#calc output{grid-column:1/-1}
+#calc output:empty{display:none}
+#calc output{font-variant-numeric:tabular-nums;border-top:1px solid var(--line);padding-top:.8rem}
+#guide ol{padding-left:1.4rem}
+#guide li{margin:1rem 0;padding-left:.3rem}
+#guide li p,#guide li h2{margin:0}
+aside{background:var(--gold);border-radius:.9rem;padding:1.1rem}
+aside p{margin:0}
+footer{text-align:center;padding:1rem;max-width:48rem;margin:0 auto}

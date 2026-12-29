@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wealth Bot: aprende a investigar tus finanzas</title>
+<meta name="description" content="Tutor de educación financiera con fuentes, calculadoras y una guía para investigar por tu cuenta.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23114b3c'/%3E%3Cpath d='M7 22l6-7 5 4 7-10' fill='none' stroke='%23ffc857' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header>
+  <p class="brand">Wealth Bot</p>
+  <nav aria-label="Secciones">
+    <button type="button" data-view="chat" aria-current="page">Preguntar</button>
+    <button type="button" data-view="calc">Calcular</button>
+    <button type="button" data-view="guide">Investigar</button>
+  </nav>
+</header>
+<main>
+  <section id="chat">
+    <div id="intro">
+      <h1>Entiende tu dinero. Comprueba lo que lees.</h1>
+      <p>Pregunta sobre finanzas y aprende a encontrar la respuesta por tu cuenta.</p>
+      <div class="starters">
+        <button type="button">¿Cómo hago mi primer presupuesto?</button>
+        <button type="button">¿Qué deuda me conviene pagar primero?</button>
+        <button type="button">¿Qué es un ETF y qué riesgos tiene?</button>
+        <button type="button">Me ofrecen ganancias garantizadas. ¿Cómo lo investigo?</button>
+      </div>
+    </div>
+    <div id="log"></div>
+    <p id="status" role="status"></p>
+    <form id="ask">
+      <label for="question">Tu pregunta</label>
+      <div class="row">
+        <textarea id="question" rows="2" maxlength="2000" required></textarea>
+        <button type="submit">Preguntar</button>
+      </div>
+      <div class="under">
+        <p>No escribas contraseñas ni datos bancarios.</p>
+        <button type="button" id="reset" hidden>Empezar de nuevo</button>
+      </div>
+    </form>
+  </section>
+
+  <section id="calc" hidden>
+    <h1>Calculadoras</h1>
+    <p>Son estimaciones con tasa fija. No incluyen impuestos, comisiones ni inflación.</p>
+    <form data-calc="compound">
+      <h2>Interés compuesto</h2>
+      <label>Monto inicial <input name="initial" type="number" min="0" step="any" value="1000" required></label>
+      <label>Aporte mensual <input name="monthly" type="number" min="0" step="any" value="100" required></label>
+      <label>Tasa anual (%) <input name="annualRate" type="number" min="0" max="1000" step="any" value="5" required></label>
+      <label>Años <input name="years" type="number" min="0" max="100" step="any" value="10" required></label>
+      <button type="submit">Calcular</button><output></output>
+    </form>
+    <form data-calc="goal">
+      <h2>Meta de ahorro</h2>
+      <label>Meta <input name="goal" type="number" min="0" step="any" value="5000" required></label>
+      <label>Ya tengo <input name="initial" type="number" min="0" step="any" value="500" required></label>
+      <label>Tasa anual (%) <input name="annualRate" type="number" min="0" max="1000" step="any" value="3" required></label>
+      <label>Meses <input name="months" type="number" min="1" max="1200" step="1" value="24" required></label>
+      <button type="submit">Calcular</button><output></output>
+    </form>
+    <form data-calc="debt">
+      <h2>Pago de deuda</h2>
+      <label>Saldo <input name="balance" type="number" min="0" step="any" value="2000" required></label>
+      <label>Tasa anual (%) <input name="annualRate" type="number" min="0" max="1000" step="any" value="30" required></label>
+      <label>Cuota mensual <input name="payment" type="number" min="0" step="any" value="150" required></label>
+      <button type="submit">Calcular</button><output></output>
+    </form>
+  </section>
+
+  <section id="guide" hidden>
+    <h1>Investiga antes de decidir</h1>
+    <p>Usa estos pasos con cualquier video, anuncio o consejo de dinero, también con las respuestas de este bot.</p>
+    <ol>
+      <li><h2>Escribe la afirmación</h2><p>Conviértela en algo comprobable. “Este fondo es bueno” no lo es. “Cobra 0,2 % al año” sí.</p></li>
+      <li><h2>Busca la fuente original</h2><p>Consulta el banco central, el regulador financiero o el documento oficial del producto.</p></li>
+      <li><h2>Revisa quién habla</h2><p>Mira el autor, la fecha y el país. Pregúntate qué gana si le haces caso.</p></li>
+      <li><h2>Compara dos fuentes</h2><p>Deben ser independientes. Si no coinciden, averigua por qué.</p></li>
+      <li><h2>Busca el riesgo</h2><p>Anota cuánto podrías perder, qué comisiones hay y si puedes retirar tu dinero.</p></li>
+      <li><h2>Explícalo con tus palabras</h2><p>Si no puedes hacerlo, todavía no es momento de decidir.</p></li>
+    </ol>
+    <aside><h2>Detente si ves esto</h2><p>Ganancia garantizada, presión para decidir hoy, pagos por reclutar personas o una empresa que no aparece en el registro del regulador.</p></aside>
+  </section>
+</main>
+<footer>Contenido educativo creado con IA. Puede contener errores y no es asesoría financiera, fiscal ni legal.</footer>
+</body>
+</html>
