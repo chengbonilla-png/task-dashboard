@@ -23,10 +23,34 @@ for (const button of tabs) {
 }
 
 // ---- Texto: crea nodos, nunca HTML, para que nada del modelo se ejecute.
+function webLink(url, title) {
+  let parsed;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return null;
+  }
+  if (!["https:", "http:"].includes(parsed.protocol)) return null;
+  const link = el("a", "", title);
+  link.href = parsed.href;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  return link;
+}
 function inline(parent, text) {
-  text.split(/\*\*(.+?)\*\*/g).forEach((part, i) => {
-    if (part) parent.append(i % 2 ? el("strong", "", part) : part);
-  });
+  let end = 0;
+  for (const m of text.matchAll(/\*\*(.+?)\*\*|\[([^\]]+)\]\(([^\s)]+)\)/g)) {
+    parent.append(text.slice(end, m.index));
+    if (m[1]) {
+      const strong = el("strong");
+      inline(strong, m[1]);
+      parent.append(strong);
+    } else {
+      parent.append(webLink(m[3], m[2]) ?? m[2]);
+    }
+    end = m.index + m[0].length;
+  }
+  parent.append(text.slice(end));
 }
 function render(target, text) {
   target.replaceChildren();
@@ -53,13 +77,8 @@ let history = [];
 let pending = null;
 
 function addSource(box, url, title) {
-  let parsed;
-  try {
-    parsed = new URL(url);
-  } catch {
-    return;
-  }
-  if (!["https:", "http:"].includes(parsed.protocol)) return;
+  const link = webLink(url, title);
+  if (!link) return;
   let list = box.querySelector("ol");
   if (!list) {
     const wrap = el("div", "sources");
@@ -67,13 +86,9 @@ function addSource(box, url, title) {
     wrap.append(el("strong", "", t("sources")), list);
     box.append(wrap);
   }
-  if ([...list.querySelectorAll("a")].some((a) => a.href === parsed.href)) return;
-  const link = el("a", "", title);
-  link.href = parsed.href;
-  link.target = "_blank";
-  link.rel = "noopener noreferrer";
+  if ([...list.querySelectorAll("a")].some((a) => a.href === link.href)) return;
   const li = el("li");
-  li.append(link, ` (${parsed.hostname})`);
+  li.append(link, ` (${link.hostname})`);
   list.append(li);
 }
 
