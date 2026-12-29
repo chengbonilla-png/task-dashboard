@@ -10,6 +10,10 @@ El interruptor **ES | EN** cambia la página, las calculadoras y el idioma de la
 
 Si cambias un texto en `public/index.html`, cambia también su traducción en `public/i18n.js`.
 
+## Cambiar el público
+
+El bot supone lectores de Centro y Suramérica en español, y de Estados Unidos y países africanos en inglés. Se cambia en `AUDIENCE`, dentro de `lib/prompt.mjs`.
+
 ## Añadir tu material
 
 Pega tus clases o guías en `lib/material.mjs` y vuelve a publicar. No incluyas datos privados: el bot puede repetir ese contenido.

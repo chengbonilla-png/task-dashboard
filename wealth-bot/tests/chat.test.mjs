@@ -112,3 +112,9 @@ test("cada texto existe en los dos idiomas", () => {
   used.add("sections"); // Etiqueta accesible del menú.
   assert.deepEqual([...used].sort(), Object.keys(FIXED_EN).sort());
 });
+
+test("adapta el público según el idioma", () => {
+  assert.match(systemPrompt("es"), /Centroamérica o Suramérica/);
+  assert.match(systemPrompt("en"), /países de África/);
+  assert.doesNotMatch(systemPrompt("en"), /Centroamérica o Suramérica/);
+});
