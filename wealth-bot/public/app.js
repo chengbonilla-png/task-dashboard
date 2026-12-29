@@ -11,16 +11,16 @@ const el = (tag, className, text) => {
 
 // ---- Secciones
 const tabs = [...document.querySelectorAll("nav button")];
-for (const button of tabs) {
-  button.addEventListener("click", () => {
-    for (const b of tabs) {
-      if (b === button) b.setAttribute("aria-current", "page");
-      else b.removeAttribute("aria-current");
-      $(`#${b.dataset.view}`).hidden = b !== button;
-    }
-    window.scrollTo(0, 0);
-  });
+function showView(view) {
+  for (const b of tabs) {
+    const active = b.dataset.view === view;
+    if (active) b.setAttribute("aria-current", "page");
+    else b.removeAttribute("aria-current");
+    $(`#${b.dataset.view}`).hidden = !active;
+  }
+  window.scrollTo(0, 0);
 }
+for (const b of tabs) b.addEventListener("click", () => showView(b.dataset.view));
 
 // ---- Texto: crea nodos, nunca HTML, para que nada del modelo se ejecute.
 function webLink(url, title) {
@@ -185,6 +185,19 @@ $("#question").addEventListener("keydown", (e) => {
 for (const b of document.querySelectorAll(".starters button")) {
   b.addEventListener("click", () => ask(b.textContent));
 }
+// Buscador de "Investigar": el resultado aparece en el chat, para poder seguir preguntando.
+$("#search").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const topic = $("#topic").value.trim();
+  if (!topic) return;
+  const question = t("research")(topic);
+  showView("chat");
+  if (pending) $("#question").value = question; // Hay una respuesta en curso: queda lista para enviar.
+  else {
+    $("#topic").value = "";
+    ask(question);
+  }
+});
 $("#reset").addEventListener("click", () => {
   pending?.abort();
   pending = null;
