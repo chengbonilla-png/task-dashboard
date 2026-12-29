@@ -1,6 +1,6 @@
 // Idiomas de la página. El español de los textos fijos está en index.html;
 // aquí va su traducción al inglés, con la misma clave (data-i18n).
-const FIXED_EN = {
+export const FIXED_EN = {
   sections: "Sections",
   "tab.chat": "Ask",
   "tab.calc": "Calculate",

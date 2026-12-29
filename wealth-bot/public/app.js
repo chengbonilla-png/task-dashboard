@@ -1,4 +1,5 @@
 import { compoundInterest, debtPayoff, savingsGoal } from "./calc.js";
+import { getLang, money, setupLanguage, t } from "./i18n.js";
 
 const $ = (s) => document.querySelector(s);
 const el = (tag, className, text) => {
@@ -63,7 +64,7 @@ function addSource(box, url, title) {
   if (!list) {
     const wrap = el("div", "sources");
     list = el("ol");
-    wrap.append(el("strong", "", "Fuentes para comprobar"), list);
+    wrap.append(el("strong", "", t("sources")), list);
     box.append(wrap);
   }
   if ([...list.querySelectorAll("a")].some((a) => a.href === parsed.href)) return;
@@ -98,7 +99,7 @@ async function ask(question) {
   $("#intro").hidden = true;
   $("#reset").hidden = false;
   $("#question").value = "";
-  $("#status").textContent = "Pensando…";
+  $("#status").textContent = t("thinking");
 
   const mine = el("div", "msg user", question);
   const box = el("div", "msg bot");
@@ -115,44 +116,42 @@ async function ask(question) {
     const res = await fetch("/api/chat", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ messages }),
+      body: JSON.stringify({ messages, lang: getLang() }),
       signal: abort.signal,
     });
-    if (res.status === 429) throw new Error("Hiciste muchas preguntas seguidas. Espera un minuto.");
+    if (res.status === 429) throw new Error(t("tooMany"));
     if (!res.ok) {
       const { error } = await res.json().catch(() => ({}));
-      throw new Error(error || "No pude responder. Inténtalo de nuevo.");
+      throw new Error(error || t("failed"));
     }
     $("#log").append(box);
     await readEvents(res.body, (e) => {
       if (e.type === "text") {
         text += e.text;
         render(answer, text);
-        $("#status").textContent = "Escribiendo…";
+        $("#status").textContent = t("writing");
       } else if (e.type === "searching") {
-        $("#status").textContent = "Buscando fuentes…";
+        $("#status").textContent = t("searching");
         if (text) text += "\n";
       } else if (e.type === "source") addSource(box, e.url, e.title);
       else if (e.type === "notice") box.append(el("p", "notice", e.text));
       else if (e.type === "error") failed = e.text;
       else if (e.type === "done") finished = true;
     });
-    if (!finished && !failed) failed = "La respuesta se cortó. Inténtalo de nuevo.";
+    if (!finished && !failed) failed = t("cut");
   } catch (error) {
-    failed = error instanceof TypeError
-      ? "No hay conexión. Revisa tu internet e inténtalo de nuevo."
-      : error.message;
+    failed = error instanceof TypeError ? t("offline") : error.message;
   }
   if (abort.signal.aborted) return;
 
   if (failed || !text.trim()) {
     if (!box.isConnected) $("#log").append(box);
-    box.append(el("p", "error", failed || "No recibí respuesta. Inténtalo de nuevo."));
+    box.append(el("p", "error", failed || t("empty")));
     if (!$("#question").value) $("#question").value = question;
   } else {
     history = [...messages, { role: "assistant", content: text.slice(0, 12000) }].slice(-MAX_HISTORY);
   }
-  $("#status").textContent = failed ? "" : "Respuesta lista.";
+  $("#status").textContent = failed ? "" : t("ready");
   button.disabled = false;
   pending = null;
 }
@@ -185,34 +184,42 @@ $("#reset").addEventListener("click", () => {
 });
 
 // ---- Calculadoras
-const money = (n) => n.toLocaleString("es-419", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const calculators = {
   compound: (v) => {
     const r = compoundInterest(v);
-    return `Total: ${money(r.total)}. Pusiste ${money(r.contributed)} y ganaste ${money(r.interest)} en intereses.`;
+    return t("compound")(money(r.total), money(r.contributed), money(r.interest));
   },
   goal: (v) => {
     const r = savingsGoal(v);
-    return r.monthly
-      ? `Necesitas ahorrar ${money(r.monthly)} al mes.`
-      : "Con lo que ya tienes alcanzas la meta sin más aportes.";
+    return r.monthly ? t("goal")(money(r.monthly)) : t("goalMet");
   },
   debt: (v) => {
     const r = debtPayoff(v);
-    return `Terminas en ${r.months} ${r.months === 1 ? "mes" : "meses"} y pagas ${money(r.interest)} en intereses.`;
+    return t("debt")(r.months, money(r.interest));
   },
 };
+// Últimos valores de cada calculadora, para traducir su resultado.
+const calculated = new Map();
+function showResult(form) {
+  const out = form.querySelector("output");
+  try {
+    out.className = "";
+    out.textContent = calculators[form.dataset.calc](calculated.get(form));
+  } catch (error) {
+    out.className = "error";
+    out.textContent = t(error.message) || error.message;
+  }
+}
 for (const form of document.querySelectorAll("[data-calc]")) {
   form.addEventListener("submit", (e) => {
     e.preventDefault();
-    const out = form.querySelector("output");
-    const values = Object.fromEntries([...new FormData(form)].map(([k, v]) => [k, Number(v)]));
-    try {
-      out.className = "";
-      out.textContent = calculators[form.dataset.calc](values);
-    } catch (error) {
-      out.className = "error";
-      out.textContent = error.message;
-    }
+    calculated.set(form, Object.fromEntries([...new FormData(form)].map(([k, v]) => [k, Number(v)])));
+    showResult(form);
   });
 }
+
+// ---- Idioma: las respuestas ya escritas no se traducen; las siguientes sí cambian.
+setupLanguage($("#lang"), () => {
+  for (const form of calculated.keys()) showResult(form);
+  if (!pending) $("#status").textContent = "";
+});

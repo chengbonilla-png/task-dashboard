@@ -7,6 +7,10 @@ header{background:var(--green);color:#fff;padding:.75rem max(1rem,calc((100% - 4
 nav{display:flex;gap:.25rem}
 nav button{background:none;color:#fff;padding:.6rem .75rem}
 nav button[aria-current]{background:var(--gold);color:var(--ink)}
+#lang{display:flex;padding:.2rem;background:#0a3329;border:1px solid #7fa99c;border-radius:2rem}
+#lang span{display:flex;align-items:center;padding:.3rem .7rem;border-radius:2rem;font-size:.9rem;color:#fff}
+#lang[aria-checked=false] span:first-child,#lang[aria-checked=true] span:last-child{background:var(--gold);color:var(--ink)}
+@media (max-width:40rem){nav{order:1;width:100%}}
 main{flex:1;width:100%;max-width:48rem;margin:0 auto;padding:1.5rem 1rem}
 h1{font-size:clamp(1.6rem,6vw,2.4rem);line-height:1.15;text-wrap:balance;margin:.5rem 0}
 h2{font-size:1.1rem;margin:0 0 .5rem}
@@ -32,7 +36,7 @@ textarea,input{font:inherit;width:100%;border:1px solid #7b8f88;border-radius:.6
 textarea{resize:vertical;max-height:12rem}
 .under{display:flex;justify-content:space-between;align-items:center;gap:1rem}
 .under p{margin:.4rem 0}
-#reset{background:none;color:var(--green);padding:.4rem;text-decoration:underline}
+#reset{white-space:nowrap;background:none;color:var(--green);padding:.4rem;text-decoration:underline}
 #calc form{background:var(--card);border-radius:.9rem;padding:1.1rem;margin:1rem 0;display:grid;gap:.8rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));align-items:end}
 #calc form h2,#calc output{grid-column:1/-1}
 #calc output:empty{display:none}

@@ -1,6 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { createHandler, parseMessages } from "../lib/chat.mjs";
+import { MESSAGES } from "../lib/messages.mjs";
+import { FIXED_EN, TEXT } from "../public/i18n.js";
 import { systemPrompt } from "../lib/prompt.mjs";
 
 const text = (t) => ({ type: "content_block_delta", delta: { type: "text_delta", text: t } });
@@ -84,10 +87,28 @@ test("rechaza entradas no válidas", async () => {
     { messages: [user("a"), { role: "assistant", content: "b" }] },
   ];
   for (const body of bad) assert.equal((await request(fake([]), body)).status, 400);
-  assert.throws(() => parseMessages({ messages: Array(21).fill(user("a")) }), /larga/);
+  assert.throws(() => parseMessages({ messages: Array(21).fill(user("a")) }), /longChat/);
 });
 
 test("incluye el material del curso", () => {
-  assert.match(systemPrompt("Clase 1"), /<material>\nClase 1/);
-  assert.doesNotMatch(systemPrompt(""), /<material>/);
+  assert.match(systemPrompt("es", "Clase 1"), /<material>\nClase 1/);
+  assert.doesNotMatch(systemPrompt("es", ""), /<material>/);
+});
+
+test("responde y avisa en el idioma elegido", async () => {
+  const client = fake([{ stop: "max_tokens", events: [text("ok")] }]);
+  const res = await request(client, { lang: "en", messages: [user("hi")] });
+  assert.match(await res.text(), /The answer is incomplete/);
+  assert.match(client.calls[0].system, /responde en inglés/);
+  const bad = await request(fake([]), { lang: "en", messages: [] });
+  assert.equal((await bad.json()).error, "Your question is missing.");
+});
+
+test("cada texto existe en los dos idiomas", () => {
+  assert.deepEqual(Object.keys(MESSAGES.en), Object.keys(MESSAGES.es));
+  assert.deepEqual(Object.keys(TEXT.en), Object.keys(TEXT.es));
+  const html = readFileSync(new URL("../public/index.html", import.meta.url), "utf8");
+  const used = new Set([...html.matchAll(/data-i18n="([^"]+)"/g)].map((m) => m[1]));
+  used.add("sections"); // Etiqueta accesible del menú.
+  assert.deepEqual([...used].sort(), Object.keys(FIXED_EN).sort());
 });

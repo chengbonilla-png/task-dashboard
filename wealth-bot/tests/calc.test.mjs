@@ -22,6 +22,6 @@ test("pago de deuda", () => {
   const r = debtPayoff({ balance: 1000, annualRate: 12, payment: 500 });
   assert.equal(r.months, 3);
   near(r.interest, 15.251);
-  assert.throws(() => debtPayoff({ balance: 1000, annualRate: 12, payment: 10 }), /nunca baja/);
-  assert.throws(() => debtPayoff({ balance: NaN, annualRate: 1, payment: 1 }), /válidos/);
+  assert.throws(() => debtPayoff({ balance: 1000, annualRate: 12, payment: 10 }), /neverPaid/);
+  assert.throws(() => debtPayoff({ balance: NaN, annualRate: 1, payment: 1 }), /invalid/);
 });
